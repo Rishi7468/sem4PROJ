@@ -44,19 +44,6 @@ export interface GeofenceAlert {
   location: [number, number]
 }
 
-export interface ScamZone {
-  id: string
-  name: string
-  coordinates: [number, number][] // Polygon coordinates [lat, lng]
-  center: [number, number] // Center point [lat, lng]
-  riskLevel: number // 1-10 scale
-  description: string
-  lastUpdated: Date
-  reportedScams: number
-  commonScams: string[]
-  preventionTips: string[]
-}
-
 // Sample safety zones for New Delhi
 export const safetyZones: SafetyZone[] = [
   {
@@ -156,71 +143,6 @@ export const safetyZones: SafetyZone[] = [
     lastUpdated: new Date(),
     incidents: 0,
     crowdDensity: "low",
-  },
-]
-
-export const scamZones: ScamZone[] = [
-  {
-    id: "scam_001",
-    name: "Paharganj Market",
-    coordinates: [
-      [28.6435, 77.2085],
-      [28.6445, 77.2095],
-      [28.6435, 77.2105],
-      [28.6425, 77.2095],
-      [28.6435, 77.2085],
-    ],
-    center: [28.6435, 77.2095],
-    riskLevel: 8,
-    description: "Tourist area known for overcharging and fake goods",
-    lastUpdated: new Date(),
-    reportedScams: 45,
-    commonScams: ["Overpriced goods", "Fake gemstones", "Restaurant bill padding"],
-    preventionTips: [
-      "Always negotiate prices beforehand",
-      "Check restaurant menus for prices",
-      "Avoid buying expensive items from street vendors",
-    ],
-  },
-  {
-    id: "scam_002",
-    name: "Karol Bagh Shopping",
-    coordinates: [
-      [28.6515, 77.1905],
-      [28.6525, 77.1915],
-      [28.6515, 77.1925],
-      [28.6505, 77.1915],
-      [28.6515, 77.1905],
-    ],
-    center: [28.6515, 77.1915],
-    riskLevel: 7,
-    description: "Shopping district with frequent tourist scams",
-    lastUpdated: new Date(),
-    reportedScams: 32,
-    commonScams: ["Fake branded goods", "Credit card skimming", "Taxi overcharging"],
-    preventionTips: ["Use official payment methods", "Verify brand authenticity", "Use prepaid taxi services"],
-  },
-  {
-    id: "scam_003",
-    name: "Red Fort Area",
-    coordinates: [
-      [28.6562, 77.241],
-      [28.6572, 77.242],
-      [28.6562, 77.243],
-      [28.6552, 77.242],
-      [28.6562, 77.241],
-    ],
-    center: [28.6562, 77.242],
-    riskLevel: 6,
-    description: "Tourist hotspot with guide and souvenir scams",
-    lastUpdated: new Date(),
-    reportedScams: 28,
-    commonScams: ["Fake tour guides", "Overpriced souvenirs", "Photography fees"],
-    preventionTips: [
-      "Use official tour guides only",
-      "Research souvenir prices beforehand",
-      "Clarify photography rules",
-    ],
   },
 ]
 

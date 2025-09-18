@@ -84,13 +84,13 @@ export function AnomalyDetector() {
   const getSeverityColor = (severity: string) => {
     switch (severity) {
       case "high":
-        return "destructive"
+        return "bg-[#DC2626] text-white"
       case "medium":
-        return "secondary"
+        return "bg-[#F97316] text-white"
       case "low":
-        return "outline"
+        return "bg-[#059669] text-white"
       default:
-        return "outline"
+        return "bg-[#E2E8F0] text-[#475569]"
     }
   }
 
@@ -115,16 +115,23 @@ export function AnomalyDetector() {
   const resolvedAlerts = alerts.filter((alert) => alert.resolved)
 
   return (
-    <Card>
+    <Card className="bg-white shadow-sm">
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
+        <CardTitle className="flex items-center justify-between text-[#1E293B]">
           <div className="flex items-center gap-2">
-            <Brain className="h-5 w-5 text-primary" />
+            <Brain className="h-5 w-5 text-[#2563EB]" />
             AI Anomaly Detection
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant={isMonitoring ? "default" : "secondary"}>{isMonitoring ? "Active" : "Paused"}</Badge>
-            <Button variant="outline" size="sm" onClick={() => setIsMonitoring(!isMonitoring)}>
+            <Badge className={isMonitoring ? "bg-[#059669] text-white" : "bg-[#475569] text-white"}>
+              {isMonitoring ? "Active" : "Paused"}
+            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsMonitoring(!isMonitoring)}
+              className="border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+            >
               {isMonitoring ? "Pause" : "Resume"}
             </Button>
           </div>
@@ -134,24 +141,29 @@ export function AnomalyDetector() {
         {/* Active Alerts */}
         {activeAlerts.length > 0 && (
           <div className="space-y-3">
-            <h4 className="font-medium text-sm flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-destructive" />
+            <h4 className="font-medium text-sm flex items-center gap-2 text-[#1E293B]">
+              <AlertTriangle className="h-4 w-4 text-[#DC2626]" />
               Active Alerts ({activeAlerts.length})
             </h4>
             {activeAlerts.map((alert) => {
               const AlertIcon = getAlertIcon(alert.type)
               return (
-                <Alert key={alert.id} className="border-destructive/20">
-                  <AlertIcon className="h-4 w-4" />
+                <Alert key={alert.id} className="border-[#DC2626]/20 bg-[#DC2626]/5">
+                  <AlertIcon className="h-4 w-4 text-[#DC2626]" />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-2">
-                      <Badge variant={getSeverityColor(alert.severity)} className="text-xs">
+                      <Badge className={`text-xs ${getSeverityColor(alert.severity)}`}>
                         {alert.severity.toUpperCase()}
                       </Badge>
-                      <span className="text-xs text-muted-foreground">{alert.timestamp.toLocaleTimeString()}</span>
+                      <span className="text-xs text-[#475569]">{alert.timestamp.toLocaleTimeString()}</span>
                     </div>
-                    <AlertDescription className="mb-3">{alert.message}</AlertDescription>
-                    <Button size="sm" variant="outline" onClick={() => resolveAlert(alert.id)} className="h-7">
+                    <AlertDescription className="mb-3 text-[#1E293B]">{alert.message}</AlertDescription>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => resolveAlert(alert.id)}
+                      className="h-7 border-[#059669] text-[#059669] hover:bg-[#059669] hover:text-white"
+                    >
                       Mark as Resolved
                     </Button>
                   </div>
@@ -164,8 +176,8 @@ export function AnomalyDetector() {
         {/* No Active Alerts */}
         {activeAlerts.length === 0 && (
           <div className="text-center py-6">
-            <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">
+            <CheckCircle className="h-12 w-12 text-[#059669] mx-auto mb-3" />
+            <p className="text-sm text-[#475569]">
               {isMonitoring ? "No anomalies detected. All systems normal." : "Monitoring paused."}
             </p>
           </div>
@@ -174,16 +186,16 @@ export function AnomalyDetector() {
         {/* Recent Resolved Alerts */}
         {resolvedAlerts.length > 0 && (
           <div className="space-y-2">
-            <h4 className="font-medium text-sm text-muted-foreground">Recently Resolved ({resolvedAlerts.length})</h4>
+            <h4 className="font-medium text-sm text-[#475569]">Recently Resolved ({resolvedAlerts.length})</h4>
             {resolvedAlerts.slice(0, 2).map((alert) => {
               const AlertIcon = getAlertIcon(alert.type)
               return (
-                <div key={alert.id} className="flex items-center gap-3 p-2 bg-muted/30 rounded-lg opacity-60">
-                  <AlertIcon className="h-4 w-4 text-muted-foreground" />
+                <div key={alert.id} className="flex items-center gap-3 p-2 bg-[#E2E8F0]/30 rounded-lg opacity-60">
+                  <AlertIcon className="h-4 w-4 text-[#475569]" />
                   <div className="flex-1">
-                    <p className="text-xs text-muted-foreground line-through">{alert.message}</p>
+                    <p className="text-xs text-[#475569] line-through">{alert.message}</p>
                   </div>
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  <CheckCircle className="h-4 w-4 text-[#059669]" />
                 </div>
               )
             })}

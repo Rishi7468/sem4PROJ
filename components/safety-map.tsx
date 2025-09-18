@@ -11,26 +11,20 @@ import {
   safetyZones,
   touristMarkers,
   generateGeofenceAlerts,
-  scamZones, // Added scam zones import
   type SafetyZone,
   type TouristMarker,
   type GeofenceAlert,
-  type ScamZone, // Added ScamZone type
 } from "@/lib/map-data"
 import { MapPin, Users, Shield, AlertTriangle, Navigation, Layers } from "lucide-react"
-import { EmergencyModal } from "./emergency-modal" // Added emergency modal import
 
+// Since we can't use actual Leaflet in this environment, we'll create a simulated map
 export function SafetyMap() {
   const { language } = useLanguage()
   const mapRef = useRef<HTMLDivElement>(null)
   const [selectedTourist, setSelectedTourist] = useState<TouristMarker | null>(null)
   const [selectedZone, setSelectedZone] = useState<SafetyZone | null>(null)
-  const [selectedScamZone, setSelectedScamZone] = useState<ScamZone | null>(null) // Added scam zone state
   const [showTourists, setShowTourists] = useState(true)
   const [showZones, setShowZones] = useState(true)
-  const [showScamZones, setShowScamZones] = useState(true) // Added scam zones toggle
-  const [showScamAlert, setShowScamAlert] = useState(false) // Added scam alert modal state
-  const [scamAlertLocation, setScamAlertLocation] = useState<string>("") // Added scam alert location
   const [geofenceAlerts, setGeofenceAlerts] = useState<GeofenceAlert[]>([])
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]) // New Delhi center
   const [zoomLevel, setZoomLevel] = useState(12)
@@ -61,19 +55,7 @@ export function SafetyMap() {
       }
     }, 15000) // Every 15 seconds
 
-    const scamZoneInterval = setInterval(() => {
-      if (Math.random() < 0.1) {
-        // 10% chance to trigger scam zone alert
-        const randomScamZone = scamZones[Math.floor(Math.random() * scamZones.length)]
-        setScamAlertLocation(randomScamZone.name)
-        setShowScamAlert(true)
-      }
-    }, 30000) // Every 30 seconds
-
-    return () => {
-      clearInterval(interval)
-      clearInterval(scamZoneInterval)
-    }
+    return () => clearInterval(interval)
   }, [])
 
   const getZoneColor = (type: string) => {
@@ -84,8 +66,6 @@ export function SafetyMap() {
         return "bg-yellow-500/20 border-yellow-500"
       case "unsafe":
         return "bg-red-500/20 border-red-500"
-      case "scam": // Added scam zone color
-        return "bg-orange-500/20 border-orange-500"
       default:
         return "bg-gray-500/20 border-gray-500"
     }
@@ -114,13 +94,6 @@ export function SafetyMap() {
 
   return (
     <div className="space-y-6">
-      <EmergencyModal
-        isOpen={showScamAlert}
-        onClose={() => setShowScamAlert(false)}
-        emergencyType="scam_alert"
-        location={scamAlertLocation}
-      />
-
       {/* Map Controls */}
       <Card>
         <CardHeader>
@@ -130,29 +103,14 @@ export function SafetyMap() {
               {getTranslation(language, "safetyMap")}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                variant={showZones ? "default" : "outline"}
-                size="sm"
-                onClick={() => setShowZones(!showZones)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
-              >
+              <Button variant={showZones ? "default" : "outline"} size="sm" onClick={() => setShowZones(!showZones)}>
                 <Layers className="h-4 w-4 mr-2" />
                 Zones
-              </Button>
-              <Button
-                variant={showScamZones ? "default" : "outline"}
-                size="sm"
-                onClick={() => setShowScamZones(!showScamZones)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                <AlertTriangle className="h-4 w-4 mr-2" />
-                Scam Zones
               </Button>
               <Button
                 variant={showTourists ? "default" : "outline"}
                 size="sm"
                 onClick={() => setShowTourists(!showTourists)}
-                className="bg-blue-600 hover:bg-blue-700 text-white" // Made button blue
               >
                 <Users className="h-4 w-4 mr-2" />
                 Tourists
@@ -161,6 +119,7 @@ export function SafetyMap() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {/* Simulated Map Container */}
           <div
             ref={mapRef}
             className="relative w-full h-96 bg-gradient-to-br from-blue-50 to-green-50 rounded-lg border-2 border-dashed border-muted-foreground/20 overflow-hidden"
@@ -225,38 +184,12 @@ export function SafetyMap() {
                 </div>
               ))}
 
-            {showScamZones &&
-              scamZones.map((zone, index) => (
-                <div
-                  key={zone.id}
-                  className={`absolute rounded-lg border-2 cursor-pointer transition-all hover:opacity-80 ${getZoneColor("scam")}`}
-                  style={{
-                    left: `${25 + index * 18}%`,
-                    top: `${15 + (index % 2) * 35}%`,
-                    width: "100px",
-                    height: "60px",
-                  }}
-                  onClick={() => setSelectedScamZone(zone)}
-                >
-                  <div className="p-2 text-xs font-medium">
-                    <div className="flex items-center gap-1">
-                      <AlertTriangle className="h-3 w-3 text-orange-600" />
-                      {zone.name}
-                    </div>
-                    <div className="mt-1">
-                      <Badge variant="outline" className="text-xs border-orange-500 text-orange-600">
-                        Scam Risk
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
             {/* Map Center Indicator */}
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
               <Navigation className="h-6 w-6 text-primary" />
             </div>
 
+            {/* Map Legend */}
             <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 text-xs space-y-2">
               <div className="font-medium">Legend</div>
               <div className="space-y-1">
@@ -271,10 +204,6 @@ export function SafetyMap() {
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 bg-red-500 rounded-full" />
                   <span>Emergency</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-orange-500 rounded-full" />
-                  <span>Scam Zone</span>
                 </div>
               </div>
             </div>
@@ -408,67 +337,8 @@ export function SafetyMap() {
           </Card>
         )}
 
-        {selectedScamZone && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-orange-500" />
-                Scam Zone Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-semibold">{selectedScamZone.name}</h4>
-                  <p className="text-sm text-muted-foreground">{selectedScamZone.description}</p>
-                </div>
-                <Badge variant="outline" className="border-orange-500 text-orange-600">
-                  Scam Risk
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Risk Level</p>
-                  <p className="font-medium">{selectedScamZone.riskLevel}/10</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Reported Scams</p>
-                  <p className="font-medium">{selectedScamZone.reportedScams}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Common Scams</p>
-                  <p className="font-medium">{selectedScamZone.commonScams.join(", ")}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Last Updated</p>
-                  <p className="font-medium">{selectedScamZone.lastUpdated.toLocaleDateString()}</p>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-muted-foreground text-sm">Prevention Tips</p>
-                <ul className="text-sm list-disc list-inside space-y-1">
-                  {selectedScamZone.preventionTips.map((tip, index) => (
-                    <li key={index}>{tip}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedScamZone(null)}
-                className="bg-blue-600 text-white hover:bg-blue-700"
-              >
-                Close
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Geofence Alerts */}
-        <Card className={selectedTourist || selectedZone || selectedScamZone ? "" : "lg:col-span-2"}>
+        <Card className={selectedTourist || selectedZone ? "" : "lg:col-span-2"}>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <div className="flex items-center gap-2">

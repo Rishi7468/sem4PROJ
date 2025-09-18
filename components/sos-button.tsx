@@ -2,63 +2,42 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle, Phone } from "lucide-react"
 import { useLanguage } from "@/hooks/use-language"
 
-interface SOSButtonProps {
-  onEmergency?: () => void
-}
-
-export function SOSButton({ onEmergency }: SOSButtonProps) {
-  const [isPressed, setIsPressed] = useState(false)
-  const [countdown, setCountdown] = useState(0)
-  const { t } = useLanguage()
+export function SOSButton() {
+  const [isActivated, setIsActivated] = useState(false)
+  const { language } = useLanguage()
 
   const handleSOSPress = () => {
-    if (isPressed) return
+    setIsActivated(true)
 
-    setIsPressed(true)
-    setCountdown(3)
+    console.log("[v0] SOS ACTIVATED - Emergency alert sent to authorities and emergency contacts")
 
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          triggerEmergency()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-  }
-
-  const triggerEmergency = () => {
-    // Trigger emergency alert
-    onEmergency?.()
-
-    // Reset button after 5 seconds
+    // Reset after 5 seconds for demo
     setTimeout(() => {
-      setIsPressed(false)
+      setIsActivated(false)
     }, 5000)
   }
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
       <Button
+        size="lg"
         onClick={handleSOSPress}
-        disabled={isPressed && countdown > 0}
+        disabled={isActivated}
         className={`
-          w-16 h-16 rounded-full shadow-lg transition-all duration-200
-          ${isPressed ? "bg-red-600 hover:bg-red-700 animate-pulse" : "bg-blue-600 hover:bg-blue-700"}
-          text-white border-2 border-white
+          h-16 w-16 rounded-full bg-[#DC2626] hover:bg-[#DC2626]/90 text-white shadow-lg
+          ${!isActivated ? "pulse-red" : ""}
+          transition-all duration-200 hover:scale-105
         `}
       >
-        {countdown > 0 ? <span className="text-xl font-bold">{countdown}</span> : <AlertTriangle className="w-8 h-8" />}
+        {isActivated ? <Phone className="h-8 w-8" /> : <AlertTriangle className="h-8 w-8" />}
       </Button>
 
-      {isPressed && countdown === 0 && (
-        <div className="absolute -top-12 -left-8 bg-red-600 text-white px-3 py-1 rounded-lg text-sm whitespace-nowrap">
-          {t("emergency_triggered")}
+      {isActivated && (
+        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-[#DC2626] text-white px-3 py-1 rounded text-sm whitespace-nowrap">
+          Emergency Alert Sent!
         </div>
       )}
     </div>
