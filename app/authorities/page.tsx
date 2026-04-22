@@ -1,163 +1,87 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { AuthorityStats } from "@/components/authority-stats"
-import { IncidentManagement } from "@/components/incident-management"
-import { TouristMonitoring } from "@/components/tourist-monitoring"
+import { AuthorityMapWrapper } from "@/components/dynamic-authority-map"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslation } from "@/lib/i18n"
-import { Shield, BarChart3, Users, FileText, Settings, Bell } from "lucide-react"
+import { ShieldAlert, MapPin, Search } from "lucide-react"
 
-type TabType = "overview" | "incidents" | "tourists" | "settings"
-
-export default function AuthoritiesPage() {
+export default function AuthoritiesTacticalDash() {
   const { language } = useLanguage()
-  const [activeTab, setActiveTab] = useState<TabType>("overview")
 
-  const tabs = [
-    { id: "overview" as const, label: "Overview", icon: BarChart3 },
-    { id: "incidents" as const, label: "Incidents", icon: FileText },
-    { id: "tourists" as const, label: "Tourists", icon: Users },
-    { id: "settings" as const, label: "Settings", icon: Settings },
+  // MOCK LEFt PANEL DATA FOR DEMO AESTHETIC - The map strictly polls the real SQLite data
+  const localDatalogs = [
+     { id: 1, loc: "Connaught Place", time: "Just now", status: "Critical" },
+     { id: 2, loc: "India Gate", time: "5 min ago", status: "Dispatching" }
   ]
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-            <Shield className="h-8 w-8 text-primary" />
-            {getTranslation(language, "authorities")} Dashboard
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Comprehensive monitoring and management system for tourist safety operations
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Bell className="h-4 w-4 mr-2" />
-            Alerts (3)
-          </Button>
-          <Button variant="outline" size="sm">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Button>
-        </div>
+    <div className="h-screen w-full bg-slate-950 flex flex-col md:flex-row overflow-hidden font-sans">
+      
+      {/* LEFT PANEL: 25% Alert Ledger - DEMO MODE */}
+      <div className="w-full md:w-1/4 h-[30%] md:h-full bg-slate-900 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col flex-shrink-0 z-[500] shadow-xl">
+         
+         {/* Strategic Header */}
+         <div className="p-6 border-b border-slate-800 bg-black/20">
+            <h1 className="text-xl font-black text-white flex items-center gap-3 tracking-wider uppercase">
+               <ShieldAlert className="h-6 w-6 text-red-500" />
+               Command
+            </h1>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono tracking-widest uppercase">
+               Live Incident Telemetry
+            </p>
+         </div>
+
+         {/* Alert List */}
+         <div className="flex-1 overflow-y-auto hidden-scrollbar p-4 space-y-3">
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+               <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+               Active Ping Feed
+            </div>
+            
+            {/* The actual map handles the real incoming connections, this is the visual side panel representation designed strictly for aesthetics */}
+            {localDatalogs.map(log => (
+               <div key={log.id} className="bg-slate-800/50 hover:bg-slate-800 transition-colors border border-slate-700/50 rounded-xl p-4 cursor-pointer group">
+                  <div className="flex justify-between items-start mb-2">
+                     <span className="text-red-400 font-black text-xs uppercase tracking-wider group-hover:text-red-300">SOS Signal</span>
+                     <span className="text-slate-500 text-[10px] font-mono">{log.time}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-white font-medium text-sm">
+                     <MapPin className="h-4 w-4 text-slate-400" /> {log.loc}
+                  </div>
+               </div>
+            ))}
+         </div>
+
+         {/* Footer Tool */}
+         <div className="p-4 border-t border-slate-800 bg-slate-900/50">
+            <div className="relative">
+               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+               <input 
+                  type="text" 
+                  placeholder="Query Location Code..." 
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg py-2.5 pl-9 pr-4 text-xs font-mono text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 transition-colors"
+               />
+            </div>
+         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-wrap gap-2">
-            {tabs.map((tab) => {
-              const Icon = tab.icon
-              return (
-                <Button
-                  key={tab.id}
-                  variant={activeTab === tab.id ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center gap-2"
-                >
-                  <Icon className="h-4 w-4" />
-                  {tab.label}
-                </Button>
-              )
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Tab Content */}
-      {activeTab === "overview" && (
-        <div className="space-y-6">
-          <AuthorityStats />
-
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button variant="outline" className="h-20 flex-col gap-2 bg-transparent">
-                  <FileText className="h-6 w-6" />
-                  Create Incident Report
-                </Button>
-                <Button variant="outline" className="h-20 flex-col gap-2 bg-transparent">
-                  <Users className="h-6 w-6" />
-                  Monitor Tourists
-                </Button>
-                <Button variant="outline" className="h-20 flex-col gap-2 bg-transparent">
-                  <Bell className="h-6 w-6" />
-                  Send Alert
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {activeTab === "incidents" && <IncidentManagement />}
-      {activeTab === "tourists" && <TouristMonitoring />}
-
-      {activeTab === "settings" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>System Settings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Alert Configuration</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span>Emergency Response Time (minutes)</span>
-                    <input type="number" defaultValue="5" className="w-20 px-2 py-1 border rounded" />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Geofence Alert Sensitivity</span>
-                    <select className="px-2 py-1 border rounded">
-                      <option>High</option>
-                      <option>Medium</option>
-                      <option>Low</option>
-                    </select>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Auto-assign Incidents</span>
-                    <input type="checkbox" defaultChecked />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold mb-4">System Monitoring</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Database Status</p>
-                    <p className="font-semibold text-green-600">Online</p>
-                  </div>
-                  <div className="p-4 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">API Response Time</p>
-                    <p className="font-semibold">127ms</p>
-                  </div>
-                  <div className="p-4 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Active Connections</p>
-                    <p className="font-semibold">89</p>
-                  </div>
-                  <div className="p-4 bg-muted/50 rounded-lg">
-                    <p className="text-sm text-muted-foreground">System Load</p>
-                    <p className="font-semibold">23%</p>
-                  </div>
-                </div>
-              </div>
+      {/* RIGHT PANEL: 75% Tactical Map */}
+      <div className="flex-1 h-[70%] md:h-full relative z-0 bg-black">
+         
+         {/* Top HUD */}
+         <div className="absolute top-6 left-6 z-[400] flex gap-3 pointer-events-none">
+            <div className="bg-black/40 backdrop-blur-md border border-white/10 text-white px-4 py-2 rounded-lg font-mono text-xs shadow-lg">
+               SYS.STATUS: <span className="text-emerald-400 font-bold ml-1">ONLINE</span>
             </div>
-          </CardContent>
-        </Card>
-      )}
+            <div className="bg-black/40 backdrop-blur-md border border-white/10 text-white px-4 py-2 rounded-lg font-mono text-xs shadow-lg flex items-center gap-2">
+               DB.SYNC: <span className="flex h-2 w-2 relative"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+            </div>
+         </div>
+
+         {/* Leaflet Dynamic Wrapper */}
+         <AuthorityMapWrapper />
+      </div>
+
     </div>
   )
 }

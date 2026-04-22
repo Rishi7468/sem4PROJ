@@ -1,14 +1,5 @@
 export const languages = {
   en: "English",
-  hi: "हिन्दी",
-  bn: "বাংলা",
-  te: "తెలుగు",
-  mr: "मराठी",
-  ta: "தமிழ்",
-  gu: "ગુજરાતી",
-  kn: "ಕನ್ನಡ",
-  ml: "മലയാളം",
-  pa: "ਪੰਜਾਬੀ",
 }
 
 export const translations = {
@@ -45,41 +36,7 @@ export const translations = {
     scamWarning: "Be cautious — this area is known for tourist scams.",
     emergencyAlertSent: "Emergency Alert Sent!",
     sosActivated: "SOS ACTIVATED - Emergency services notified",
-  },
-  hi: {
-    appName: "सेफयात्रा",
-    tagline: "आपका वैश्विक पर्यटक सुरक्षा साथी",
-    dashboard: "डैशबोर्ड",
-    digitalId: "डिजिटल आईडी",
-    safetyMap: "सुरक्षा मानचित्र",
-    emergency: "आपातकाल",
-    authorities: "अधिकारी",
-    safetyScore: "सुरक्षा स्कोर",
-    generateId: "डिजिटल आईडी बनाएं",
-    sosButton: "एसओएस आपातकाल",
-    currentLocation: "वर्तमान स्थान",
-    safeZone: "सुरक्षित क्षेत्र",
-    unsafeZone: "असुरक्षित क्षेत्र",
-    alertLowScore: "सुरक्षा चेतावनी: आपका वर्तमान सुरक्षा स्कोर 700 से कम है। कृपया सावधान रहें।",
-    emergencyActivated: "आपातकालीन अलर्ट सक्रिय",
-    emergencyMessage: "आपका आपातकालीन अलर्ट स्थानीय अधिकारियों और आपातकालीन संपर्कों को भेजा गया है।",
-    touristName: "पर्यटक का नाम",
-    nationality: "राष्ट्रीयता",
-    passportNumber: "पासपोर्ट नंबर",
-    emergencyContact: "आपातकालीन संपर्क",
-    generateDigitalId: "डिजिटल आईडी बनाएं",
-    downloadId: "आईडी कार्ड डाउनलोड करें",
-    anomalyDetected: "विसंगति का पता चला",
-    inactivityAlert: "2 घंटे से अधिक निष्क्रियता का पता चला। क्या आप सुरक्षित हैं?",
-    deviationAlert: "मार्ग विचलन का पता चला। आप नियोजित मार्ग से दूर चले गए हैं।",
-    language: "भाषा",
-    safetyCheck: "सुरक्षा जांच",
-    safetyReminder: "क्या आप सुरक्षित हैं? कृपया अपनी वर्तमान स्थिति की पुष्टि करें।",
-    scamAlert: "घोटाला जोखिम चेतावनी",
-    scamWarning: "सावधान रहें — यह क्षेत्र पर्यटक घोटालों के लिए जाना जाता है।",
-    emergencyAlertSent: "आपातकालीन अलर्ट भेजा गया!",
-    sosActivated: "एसओएस सक्रिय - आपातकालीन सेवाओं को सूचित किया गया",
-  },
+  }
 }
 
 export type Language = keyof typeof languages

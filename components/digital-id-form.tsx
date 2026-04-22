@@ -11,11 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslation } from "@/lib/i18n"
-import { createDigitalTouristId, type DigitalTouristId } from "@/lib/blockchain-simulation"
+import { generateDigitalId } from "@/app/actions/digital-id"
 import { CreditCard, Upload, Loader2, CheckCircle } from "lucide-react"
 
 interface DigitalIdFormProps {
-  onIdGenerated: (digitalId: DigitalTouristId) => void
+  onIdGenerated: (digitalId: any) => void
 }
 
 const countries = [
@@ -95,6 +95,8 @@ export function DigitalIdForm({ onIdGenerated }: DigitalIdFormProps) {
     nationality: "",
     passportNumber: "",
     emergencyContact: "",
+    targetRegion: "",
+    durationBounds: "7",
     photo: "",
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -108,6 +110,10 @@ export function DigitalIdForm({ onIdGenerated }: DigitalIdFormProps) {
 
     if (!formData.nationality) {
       newErrors.nationality = "Nationality is required"
+    }
+
+    if (!formData.targetRegion) {
+      newErrors.targetRegion = "Please declare your target region for live tracking."
     }
 
     if (!formData.passportNumber.trim()) {
@@ -136,22 +142,34 @@ export function DigitalIdForm({ onIdGenerated }: DigitalIdFormProps) {
     setIsGenerating(true)
 
     try {
-      // Simulate blockchain processing time
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-
-      const digitalId = createDigitalTouristId(formData)
-      onIdGenerated(digitalId)
-
-      // Reset form
-      setFormData({
-        touristName: "",
-        nationality: "",
-        passportNumber: "",
-        emergencyContact: "",
-        photo: "",
+      const response = await generateDigitalId({
+        touristName: formData.touristName,
+        nationality: formData.nationality,
+        passportNumber: formData.passportNumber,
+        emergencyContact: formData.emergencyContact,
+        targetRegion: formData.targetRegion,
+        durationBounds: formData.durationBounds,
+        photo: formData.photo,
       })
+
+      if (response.success && response.user) {
+        onIdGenerated(response.user)
+        // Reset form
+        setFormData({
+          touristName: "",
+          nationality: "",
+          passportNumber: "",
+          emergencyContact: "",
+          targetRegion: "",
+          durationBounds: "7",
+          photo: "",
+        })
+      } else {
+        setErrors({ submit: response.error || "Failed to generate ID" })
+      }
     } catch (error) {
       console.error("Error generating digital ID:", error)
+      setErrors({ submit: "An unexpected error occurred." })
     } finally {
       setIsGenerating(false)
     }
@@ -219,6 +237,41 @@ export function DigitalIdForm({ onIdGenerated }: DigitalIdFormProps) {
             {errors.nationality && <p className="text-sm text-destructive">{errors.nationality}</p>}
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             {/* Target Region */}
+             <div className="space-y-2">
+               <Label htmlFor="targetRegion">Target Region (Tracking Bound) *</Label>
+               <Select value={formData.targetRegion} onValueChange={(value) => handleInputChange("targetRegion", value)}>
+                 <SelectTrigger className={errors.targetRegion ? "border-destructive" : ""}>
+                   <SelectValue placeholder="e.g. Himalayas" />
+                 </SelectTrigger>
+                 <SelectContent>
+                     <SelectItem value="Himalayas">Himalayan Ranges</SelectItem>
+                     <SelectItem value="Goa">Goa Coastlines</SelectItem>
+                     <SelectItem value="Rajasthan">Rajasthan Desert</SelectItem>
+                     <SelectItem value="Kerala">Kerala Backwaters</SelectItem>
+                     <SelectItem value="Urban Delhi">Urban Delhi</SelectItem>
+                 </SelectContent>
+               </Select>
+               {errors.targetRegion && <p className="text-sm text-destructive">{errors.targetRegion}</p>}
+             </div>
+             {/* Duration Bounds */}
+             <div className="space-y-2">
+               <Label htmlFor="durationBounds">Verification Duration</Label>
+               <Select value={formData.durationBounds} onValueChange={(value) => handleInputChange("durationBounds", value)}>
+                 <SelectTrigger>
+                   <SelectValue placeholder="7 Days" />
+                 </SelectTrigger>
+                 <SelectContent>
+                     <SelectItem value="3">3 Days</SelectItem>
+                     <SelectItem value="7">7 Days</SelectItem>
+                     <SelectItem value="14">14 Days</SelectItem>
+                     <SelectItem value="30">1 Month</SelectItem>
+                 </SelectContent>
+               </Select>
+             </div>
+          </div>
+
           {/* Passport Number */}
           <div className="space-y-2">
             <Label htmlFor="passportNumber">{getTranslation(language, "passportNumber")} *</Label>
@@ -266,14 +319,19 @@ export function DigitalIdForm({ onIdGenerated }: DigitalIdFormProps) {
             )}
           </div>
 
-          {/* Blockchain Info */}
+          {/* Security Info */}
           <Alert>
             <CheckCircle className="h-4 w-4" />
             <AlertDescription>
-              Your digital ID will be secured using blockchain technology, ensuring immutable verification and enhanced
-              security.
+              Your digital ID will be securely saved into the central database for seamless offline verification.
             </AlertDescription>
           </Alert>
+
+          {errors.submit && (
+            <Alert variant="destructive">
+              <AlertDescription>{errors.submit}</AlertDescription>
+            </Alert>
+          )}
 
           {/* Submit Button */}
           <Button type="submit" className="w-full" disabled={isGenerating}>

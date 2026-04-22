@@ -1,218 +1,88 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { SafetyMap } from "@/components/safety-map"
+import { MapWrapper } from "@/components/dynamic-map"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslation } from "@/lib/i18n"
-import { safetyZones, touristMarkers } from "@/lib/map-data"
-import { MapPin, Users, Shield, AlertTriangle, Activity } from "lucide-react"
-import { useState, useEffect } from "react"
+import { Shield, ChevronLeft, Map, AlertTriangle, Key } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+import { useSafetyStore } from "@/lib/store"
 
 export default function SafetyMapPage() {
+  const { isVerified } = useSafetyStore()
   const { language } = useLanguage()
-  const [mapStats, setMapStats] = useState({
-    totalZones: safetyZones.length,
-    safeZones: safetyZones.filter((z) => z.type === "safe").length,
-    cautionZones: safetyZones.filter((z) => z.type === "caution").length,
-    unsafeZones: safetyZones.filter((z) => z.type === "unsafe").length,
-    totalTourists: touristMarkers.length,
-    safeTourists: touristMarkers.filter((t) => t.status === "safe").length,
-    warningTourists: touristMarkers.filter((t) => t.status === "warning").length,
-    emergencyTourists: touristMarkers.filter((t) => t.status === "emergency").length,
-  })
+  const [showSafeZones, setShowSafeZones] = useState(true)
 
-  useEffect(() => {
-    // Update stats periodically to simulate real-time changes
-    const interval = setInterval(() => {
-      setMapStats((prev) => ({
-        ...prev,
-        safeTourists: Math.max(0, prev.safeTourists + (Math.random() > 0.5 ? 1 : -1)),
-        warningTourists: Math.max(0, prev.warningTourists + (Math.random() > 0.7 ? 1 : -1)),
-      }))
-    }, 30000) // Update every 30 seconds
-
-    return () => clearInterval(interval)
-  }, [])
+  if (!isVerified) {
+     return (
+       <div className="min-h-[calc(100vh-4rem)] bg-slate-950 flex flex-col items-center justify-center p-4">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-10 text-center shadow-2xl relative overflow-hidden">
+             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-rose-500"></div>
+             <div className="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <Key className="h-8 w-8 text-slate-400" />
+             </div>
+             <h2 className="text-2xl font-black text-white mb-2 tracking-tight">Security Clearance Required</h2>
+             <p className="text-slate-400 font-medium text-sm leading-relaxed mb-8">
+                Your account is currently <span className="text-orange-400 font-bold">Unverified</span>. Tactical telemetry and live threat tracking arrays are restricted to verified digital passport holders.
+             </p>
+             <Link href="/digital-id" className="block w-full bg-white text-slate-900 py-4 rounded-xl font-black shadow-md hover:bg-slate-100 transition-transform active:scale-95">
+                Generate Secure Identity
+             </Link>
+          </div>
+       </div>
+     )
+  }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold text-foreground">{getTranslation(language, "safetyMap")}</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Real-time safety monitoring with geofencing alerts, zone classifications, and tourist tracking for enhanced
-          security.
-        </p>
+    <div className="relative h-[calc(100vh-4rem)] w-full overflow-hidden flex flex-col bg-background">
+      
+      {/* Top Floating Controls */}
+      <div className="absolute top-4 left-4 right-4 z-[400] flex justify-between items-start pointer-events-none">
+        
+        {/* Back navigation */}
+        <Link href="/" className="pointer-events-auto bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 transition-colors">
+           <ChevronLeft className="h-5 w-5" />
+        </Link>
+        
+        {/* Simple Filters */}
+        <div className="pointer-events-auto flex flex-col gap-2">
+           <button 
+             onClick={() => setShowSafeZones(!showSafeZones)}
+             className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-xs tracking-wider shadow-sm border transition-colors ${showSafeZones ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-slate-200 text-slate-600'}`}
+           >
+             <Shield className="h-3.5 w-3.5" /> 
+             Safe Zones
+           </button>
+           <button 
+             className="flex items-center gap-2 px-4 py-2 rounded-full font-bold text-xs tracking-wider shadow-sm border bg-white border-slate-200 text-slate-400 cursor-not-allowed"
+             disabled
+           >
+             <AlertTriangle className="h-3.5 w-3.5 text-slate-300" /> 
+             Hazards (Off)
+           </button>
+        </div>
+
       </div>
 
-      {/* Statistics Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Total Zones */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <MapPin className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Total Zones</span>
-            </div>
-            <div className="text-2xl font-bold">{mapStats.totalZones}</div>
-          </CardContent>
-        </Card>
-
-        {/* Safe Zones */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Shield className="h-4 w-4 text-green-500" />
-              <span className="text-sm font-medium">Safe Zones</span>
-            </div>
-            <div className="text-2xl font-bold text-green-600">{mapStats.safeZones}</div>
-          </CardContent>
-        </Card>
-
-        {/* Active Tourists */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Users className="h-4 w-4 text-blue-500" />
-              <span className="text-sm font-medium">Active Tourists</span>
-            </div>
-            <div className="text-2xl font-bold">{mapStats.totalTourists}</div>
-          </CardContent>
-        </Card>
-
-        {/* Emergency Cases */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="h-4 w-4 text-red-500" />
-              <span className="text-sm font-medium">Emergencies</span>
-            </div>
-            <div className="text-2xl font-bold text-red-600">{mapStats.emergencyTourists}</div>
-          </CardContent>
-        </Card>
+      {/* Map Layer */}
+      <div className="h-full w-full z-0 relative">
+        <MapWrapper />
+        
+        {/* Aesthetic Overlay Gradient for depth */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white/80 to-transparent pointer-events-none z-[300]"></div>
       </div>
-
-      {/* Zone Status Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Shield className="h-5 w-5 text-green-500" />
-              Safe Zones
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {safetyZones
-                .filter((zone) => zone.type === "safe")
-                .map((zone) => (
-                  <div key={zone.id} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                    <span className="text-sm font-medium">{zone.name}</span>
-                    <Badge variant="outline" className="text-green-700 border-green-300">
-                      Risk: {zone.riskLevel}/10
-                    </Badge>
-                  </div>
-                ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-yellow-500" />
-              Caution Zones
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {safetyZones
-                .filter((zone) => zone.type === "caution")
-                .map((zone) => (
-                  <div key={zone.id} className="flex items-center justify-between p-2 bg-yellow-50 rounded">
-                    <span className="text-sm font-medium">{zone.name}</span>
-                    <Badge variant="outline" className="text-yellow-700 border-yellow-300">
-                      Risk: {zone.riskLevel}/10
-                    </Badge>
-                  </div>
-                ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-500" />
-              Unsafe Zones
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {safetyZones
-                .filter((zone) => zone.type === "unsafe")
-                .map((zone) => (
-                  <div key={zone.id} className="flex items-center justify-between p-2 bg-red-50 rounded">
-                    <span className="text-sm font-medium">{zone.name}</span>
-                    <Badge variant="outline" className="text-red-700 border-red-300">
-                      Risk: {zone.riskLevel}/10
-                    </Badge>
-                  </div>
-                ))}
-            </div>
-          </CardContent>
-        </Card>
+      
+      {/* Legend */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[400] bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl shadow-lg border border-slate-200 flex gap-6 items-center">
+         <div className="flex items-center gap-2">
+            <span className="text-xl">📍</span> <span className="text-xs font-bold text-slate-700 uppercase">You</span>
+         </div>
+         <div className="w-px h-6 bg-slate-200"></div>
+         <div className="flex items-center gap-2">
+            <span className="text-xl">🚨</span> <span className="text-xs font-bold text-red-600 uppercase">SOS</span>
+         </div>
       </div>
-
-      {/* Main Map Component */}
-      <SafetyMap />
-
-      {/* Tourist Status Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5" />
-            Tourist Status Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">{mapStats.safeTourists}</div>
-              <p className="text-sm text-muted-foreground">Safe Tourists</p>
-              <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                <div
-                  className="bg-green-500 h-2 rounded-full"
-                  style={{ width: `${(mapStats.safeTourists / mapStats.totalTourists) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-600 mb-2">{mapStats.warningTourists}</div>
-              <p className="text-sm text-muted-foreground">Warning Status</p>
-              <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                <div
-                  className="bg-yellow-500 h-2 rounded-full"
-                  style={{ width: `${(mapStats.warningTourists / mapStats.totalTourists) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="text-center">
-              <div className="text-3xl font-bold text-red-600 mb-2">{mapStats.emergencyTourists}</div>
-              <p className="text-sm text-muted-foreground">Emergency Cases</p>
-              <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                <div
-                  className="bg-red-500 h-2 rounded-full"
-                  style={{ width: `${(mapStats.emergencyTourists / mapStats.totalTourists) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      
     </div>
   )
 }

@@ -1,271 +1,133 @@
-"use client"
+import Link from "next/link"
+import { Compass, ShieldCheck, Map, Users } from "lucide-react"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { SafetyScoreChart } from "@/components/safety-score-chart"
-import { AnomalyDetector } from "@/components/anomaly-detector"
-import { TouristProfile } from "@/components/tourist-profile"
-import { SafetyReminder } from "@/components/safety-reminder"
-import { SOSButton } from "@/components/sos-button"
-import { ScamDetector } from "@/components/scam-detector"
-import { EnhancedSafetyMap } from "@/components/enhanced-safety-map"
-import { useLanguage } from "@/hooks/use-language"
-import { getTranslation } from "@/lib/i18n"
-import {
-  Shield,
-  MapPin,
-  AlertTriangle,
-  CreditCard,
-  Activity,
-  TrendingUp,
-  Clock,
-  Wifi,
-  Battery,
-  Signal,
-} from "lucide-react"
-import { useState, useEffect } from "react"
-
-// Simulate fake API data
-function generateSafetyScore() {
-  return Math.floor(Math.random() * 400) + 600 // 600-1000 range
-}
-
-function generateSafetyFactors() {
-  return {
-    location: Math.floor(Math.random() * 4) + 7, // 7-10
-    timeOfDay: Math.floor(Math.random() * 3) + 6, // 6-8
-    crowdDensity: Math.floor(Math.random() * 5) + 5, // 5-9
-    weatherConditions: Math.floor(Math.random() * 2) + 8, // 8-9
-    localEvents: Math.floor(Math.random() * 4) + 6, // 6-9
-  }
-}
-
-function generateTouristData() {
-  return {
-    totalTourists: Math.floor(Math.random() * 1000) + 500,
-    activeTourists: Math.floor(Math.random() * 800) + 400,
-    safeZones: Math.floor(Math.random() * 50) + 25,
-    alerts: Math.floor(Math.random() * 10) + 2,
-  }
-}
-
-export default function Dashboard() {
-  const { language } = useLanguage()
-  const [safetyScore, setSafetyScore] = useState(850)
-  const [previousScore, setPreviousScore] = useState(820)
-  const [safetyFactors, setSafetyFactors] = useState(generateSafetyFactors())
-  const [touristData, setTouristData] = useState(generateTouristData())
-  const [currentLocation] = useState("New Delhi, India")
-  const [lastUpdate, setLastUpdate] = useState(new Date())
-  const [connectionStatus] = useState({ wifi: true, battery: 85, signal: 4 })
-  const [safetyAlerts, setSafetyAlerts] = useState<Array<{ id: string; isSafe: boolean; timestamp: Date }>>([])
-
-  useEffect(() => {
-    // Simulate real-time updates
-    const interval = setInterval(() => {
-      setPreviousScore(safetyScore)
-      const newScore = generateSafetyScore()
-      setSafetyScore(newScore)
-      setSafetyFactors(generateSafetyFactors())
-      setTouristData(generateTouristData())
-      setLastUpdate(new Date())
-    }, 30000) // Update every 30 seconds
-
-    return () => clearInterval(interval)
-  }, [safetyScore])
-
-  const isLowSafetyScore = safetyScore < 700
-
-  const handleSafetyResponse = (isSafe: boolean) => {
-    const newAlert = {
-      id: Date.now().toString(),
-      isSafe,
-      timestamp: new Date(),
-    }
-    setSafetyAlerts((prev) => [newAlert, ...prev.slice(0, 4)])
-
-    if (!isSafe) {
-      console.log("[v0] SAFETY ALERT - Tourist reported unsafe, notifying emergency contacts and authorities")
-    }
-  }
-
-  // Sample tourist profile
-  const touristProfile = {
-    name: "John Smith",
-    nationality: "United States",
-    avatar: "/tourist-avatar.png",
-    digitalIdStatus: "verified" as const,
-    currentLocation: currentLocation,
-    emergencyContact: "+1-555-0123",
-    visitDuration: "7 days (3 remaining)",
-    lastSeen: new Date(Date.now() - 2 * 60 * 1000), // 2 minutes ago
-  }
-
+export default function LandingPage() {
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      <SafetyReminder onResponse={handleSafetyResponse} />
-      <SOSButton />
-
-      {/* Header with Status Indicators */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[#1E293B]">{getTranslation(language, "dashboard")}</h1>
-          <p className="text-[#475569] flex items-center gap-2 mt-1">
-            <MapPin className="h-4 w-4" />
-            {currentLocation}
+    <div className="min-h-screen bg-white font-sans text-slate-900">
+      
+      {/* Hero Section */}
+      <section className="relative w-full h-[80vh] flex flex-col items-center justify-center overflow-hidden">
+        {/* Vibrant Gradient Background simulating a sunset / tourism aesthetic */}
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-rose-500 to-purple-600 opacity-90 z-0"></div>
+        <div className="absolute inset-0 bg-black/10 z-0"></div>
+        
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md mb-8 border border-white/30 text-sm font-semibold tracking-wider uppercase">
+             <ShieldCheck className="h-4 w-4" /> Secure Travel Ecosystem
+          </div>
+          <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-tight">
+            Explore Without <br className="hidden md:block"/> Boundaries.
+          </h1>
+          <p className="text-lg md:text-2xl text-rose-50 font-medium mb-10 max-w-2xl mx-auto leading-relaxed">
+            The ultimate digital safety companion linking you to local authorities, safe zones, and vibrant tourist communities in real-time.
           </p>
-        </div>
-
-        {/* Status Indicators */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-sm text-[#475569]">
-            <Clock className="h-4 w-4" />
-            Last updated: {lastUpdate.toLocaleTimeString()}
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+             <Link href="/auth" className="w-full sm:w-auto px-8 py-4 bg-white text-rose-600 font-black rounded-full shadow-xl hover:scale-105 transition-transform flex items-center justify-center gap-2 active:scale-95">
+               Start Your Journey
+               <Compass className="h-5 w-5" />
+             </Link>
+             <Link href="/authorities" className="w-full sm:w-auto px-8 py-4 bg-black/30 backdrop-blur-md text-white border border-white/20 font-bold rounded-full hover:bg-black/40 transition-colors flex items-center justify-center gap-2">
+               Authority Portal
+             </Link>
           </div>
+        </div>
+        
+        {/* Aesthetic slope */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1440 120" className="w-full h-auto text-white fill-current" preserveAspectRatio="none">
+            <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,42.7C1120,32,1280,32,1360,32L1440,32L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+          </svg>
+        </div>
+      </section>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
-              <Wifi className={`h-4 w-4 ${connectionStatus.wifi ? "text-[#059669]" : "text-[#DC2626]"}`} />
-              <Signal className="h-4 w-4 text-[#059669]" />
-              <Battery className="h-4 w-4 text-[#059669]" />
-              <span className="text-xs text-[#475569]">{connectionStatus.battery}%</span>
+      {/* Feature Section */}
+      <section className="py-24 px-6 max-w-7xl mx-auto">
+         <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-black text-slate-800 tracking-tight mb-4">Everything You Need.</h2>
+            <p className="text-slate-500 font-medium text-lg">Designed explicitly for global tourists demanding rigorous security.</p>
+         </div>
+
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="bg-orange-50 rounded-3xl p-8 border border-orange-100 hover:-translate-y-2 transition-transform">
+               <div className="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center mb-6 shadow-lg shadow-orange-500/30">
+                  <ShieldCheck className="h-7 w-7" />
+               </div>
+               <h3 className="text-xl font-bold mb-3 text-slate-800">Digital Passport ID</h3>
+               <p className="text-slate-600 leading-relaxed">
+                 Generate an encrypted, verifiable QR-code connected instantly to the national security database for seamless checkpoints.
+               </p>
             </div>
-          </div>
-        </div>
-      </div>
+            
+            <div className="bg-blue-50 rounded-3xl p-8 border border-blue-100 hover:-translate-y-2 transition-transform">
+               <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center mb-6 shadow-lg shadow-blue-600/30">
+                  <Map className="h-7 w-7" />
+               </div>
+               <h3 className="text-xl font-bold mb-3 text-slate-800">Live Heatmaps</h3>
+               <p className="text-slate-600 leading-relaxed">
+                 Navigate cities intelligently using our real-time geospatial Leaflet map, tracking exact danger vectors instantly.
+               </p>
+            </div>
 
-      {/* Safety Alert */}
-      {isLowSafetyScore && (
-        <Alert className="border-[#DC2626] bg-[#DC2626]/10">
-          <AlertTriangle className="h-4 w-4 text-[#DC2626]" />
-          <AlertDescription className="text-[#DC2626]">{getTranslation(language, "alertLowScore")}</AlertDescription>
-        </Alert>
-      )}
+            <div className="bg-emerald-50 rounded-3xl p-8 border border-emerald-100 hover:-translate-y-2 transition-transform">
+               <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/30">
+                  <Users className="h-7 w-7" />
+               </div>
+               <h3 className="text-xl font-bold mb-3 text-slate-800">Community Hub</h3>
+               <p className="text-slate-600 leading-relaxed">
+                 Read reviews, avoid scams, and leverage crowd-sourced intelligence directly mapped onto your global journey.
+               </p>
+            </div>
+         </div>
+      </section>
 
-      <ScamDetector />
+      {/* How it Works Section */}
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
+         <div className="max-w-7xl mx-auto px-6">
+            <div className="text-center mb-16">
+               <h2 className="text-3xl md:text-5xl font-black text-slate-800 tracking-tight mb-4">How Safe Yatra Works.</h2>
+               <p className="text-slate-500 font-medium text-lg">A frictionless journey from arrival to departure.</p>
+            </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column - Profile and Safety */}
-        <div className="space-y-6">
-          <TouristProfile profile={touristProfile} />
-          <SafetyScoreChart score={safetyScore} previousScore={previousScore} factors={safetyFactors} />
-        </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+               <div className="text-center relative">
+                  <div className="w-16 h-16 mx-auto bg-white border-2 border-rose-500 text-rose-500 rounded-full flex items-center justify-center font-black text-2xl mb-4 shadow-md z-10 relative">1</div>
+                  <h4 className="font-bold text-slate-800 text-lg mb-2">Register</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">Create your account using basic passport and emergency contact telemetry.</p>
+               </div>
+               <div className="text-center relative">
+                  <div className="w-16 h-16 mx-auto bg-white border-2 border-rose-500 text-rose-500 rounded-full flex items-center justify-center font-black text-2xl mb-4 shadow-md z-10 relative">2</div>
+                  <h4 className="font-bold text-slate-800 text-lg mb-2">Secure ID</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">Automatically generate a localized Digital Passport QR code.</p>
+               </div>
+               <div className="text-center relative">
+                  <div className="w-16 h-16 mx-auto bg-white border-2 border-rose-500 text-rose-500 rounded-full flex items-center justify-center font-black text-2xl mb-4 shadow-md z-10 relative">3</div>
+                  <h4 className="font-bold text-slate-800 text-lg mb-2">Navigate</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">Access the Live Threat Map to see dynamic green/orange security bounds.</p>
+               </div>
+               <div className="text-center relative">
+                  <div className="w-16 h-16 mx-auto bg-white border-2 border-rose-500 text-rose-500 rounded-full flex items-center justify-center font-black text-2xl mb-4 shadow-md z-10 relative">4</div>
+                  <h4 className="font-bold text-slate-800 text-lg mb-2">Alert</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">Trigger the primary SOS beacon to deploy rapid response authorities.</p>
+               </div>
+            </div>
+         </div>
+      </section>
 
-        {/* Middle Column - Enhanced Safety Map and Actions */}
-        <div className="space-y-6">
-          <EnhancedSafetyMap />
-
-          {/* Quick Actions with updated colors */}
-          <Card className="bg-white shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#1E293B]">
-                <Activity className="h-5 w-5 text-[#2563EB]" />
-                Quick Actions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-3">
-                <Button className="h-16 flex-col gap-2 bg-[#2563EB] hover:bg-[#2563EB]/90 text-white">
-                  <CreditCard className="h-5 w-5" />
-                  <span className="text-xs">{getTranslation(language, "generateId")}</span>
-                </Button>
-                <Button className="h-16 flex-col gap-2 bg-[#0EA5E9] hover:bg-[#0EA5E9]/90 text-white">
-                  <MapPin className="h-5 w-5" />
-                  <span className="text-xs">Safety Map</span>
-                </Button>
-                <Button className="h-16 flex-col gap-2 bg-[#DC2626] hover:bg-[#DC2626]/90 text-white">
-                  <AlertTriangle className="h-5 w-5" />
-                  <span className="text-xs">{getTranslation(language, "sosButton")}</span>
-                </Button>
-                <Button className="h-16 flex-col gap-2 bg-[#059669] hover:bg-[#059669]/90 text-white">
-                  <TrendingUp className="h-5 w-5" />
-                  <span className="text-xs">Reports</span>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Recent Activity with updated styling */}
-          <Card className="bg-white shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-[#1E293B]">Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {safetyAlerts.slice(0, 2).map((alert) => (
-                  <div key={alert.id} className="flex items-center gap-3 p-3 bg-[#E2E8F0]/50 rounded-lg">
-                    <div className={`w-2 h-2 rounded-full ${alert.isSafe ? "bg-[#059669]" : "bg-[#DC2626]"}`} />
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-[#1E293B]">
-                        Safety check: {alert.isSafe ? "Safe" : "Needs assistance"}
-                      </p>
-                      <p className="text-xs text-[#475569]">
-                        {alert.isSafe ? "Tourist confirmed safety" : "Emergency alert sent"}
-                      </p>
-                    </div>
-                    <span className="text-xs text-[#475569]">
-                      {Math.floor((Date.now() - alert.timestamp.getTime()) / 60000)} min ago
-                    </span>
-                  </div>
-                ))}
-
-                <div className="flex items-center gap-3 p-3 bg-[#E2E8F0]/50 rounded-lg">
-                  <div className="w-2 h-2 bg-[#2563EB] rounded-full" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-[#1E293B]">Safety score updated</p>
-                    <p className="text-xs text-[#475569]">Current score: {safetyScore}/1000</p>
-                  </div>
-                  <span className="text-xs text-[#475569]">2 min ago</span>
-                </div>
-                <div className="flex items-center gap-3 p-3 bg-[#E2E8F0]/50 rounded-lg">
-                  <div className="w-2 h-2 bg-[#0EA5E9] rounded-full" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-[#1E293B]">Location verified</p>
-                    <p className="text-xs text-[#475569]">{currentLocation}</p>
-                  </div>
-                  <span className="text-xs text-[#475569]">5 min ago</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Right Column - AI Monitoring */}
-        <div className="space-y-6">
-          <AnomalyDetector />
-
-          {/* System Status with updated colors */}
-          <Card className="bg-white shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[#1E293B]">
-                <Shield className="h-5 w-5 text-[#2563EB]" />
-                System Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-[#1E293B]">GPS Tracking</span>
-                <Badge className="bg-[#059669] text-white">Active</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-[#1E293B]">Emergency Contacts</span>
-                <Badge className="bg-[#059669] text-white">Connected</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-[#1E293B]">Local Authorities</span>
-                <Badge className="bg-[#059669] text-white">Available</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-[#1E293B]">Scam Detection</span>
-                <Badge className="bg-[#F97316] text-white">Monitoring</Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      {/* Footer */}
+      <footer className="bg-slate-900 py-12 text-center text-slate-400 border-t-4 border-rose-500">
+         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center gap-2 font-black text-white text-xl">
+               <ShieldCheck className="h-6 w-6 text-rose-500" /> Safe Yatra
+            </div>
+            <p className="text-sm font-medium">© 2026 Global Tourist Security Division. All rights reserved.</p>
+            <div className="flex gap-4">
+               <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+               <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+            </div>
+         </div>
+      </footer>
+      
     </div>
   )
 }

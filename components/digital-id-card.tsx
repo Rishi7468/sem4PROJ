@@ -6,30 +6,28 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslation } from "@/lib/i18n"
-import type { DigitalTouristId } from "@/lib/blockchain-simulation"
-import { Shield, Download, QrCode, Calendar, Phone, Hash, CheckCircle } from "lucide-react"
+import { Shield, Download, QrCode, Calendar, Phone, CheckCircle, Copy, MapPin } from "lucide-react"
 import { useState } from "react"
+import { QRCodeSVG } from "qrcode.react"
 
 interface DigitalIdCardProps {
-  digitalId: DigitalTouristId
+  digitalId: any // Replaced DigitalTouristId
 }
 
 export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
   const { language } = useLanguage()
-  const [showQR, setShowQR] = useState(false)
 
   const downloadIdCard = () => {
     // Create a downloadable version of the ID card
     const cardData = {
-      id: digitalId.id,
+      id: digitalId.digitalId?.id || "",
       name: digitalId.touristName,
       nationality: digitalId.nationality,
       passportNumber: digitalId.passportNumber,
       emergencyContact: digitalId.emergencyContact,
-      issueDate: digitalId.issueDate.toISOString(),
-      expiryDate: digitalId.expiryDate.toISOString(),
-      blockchainHash: digitalId.blockchainHash,
-      verified: digitalId.verified,
+      issueDate: digitalId.digitalId?.issueDate,
+      expiryDate: digitalId.digitalId?.expiryDate,
+      verified: digitalId.digitalId?.verified,
     }
 
     const dataStr = JSON.stringify(cardData, null, 2)
@@ -38,7 +36,7 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
 
     const link = document.createElement("a")
     link.href = url
-    link.download = `SafeYatra_DigitalID_${digitalId.id}.json`
+    link.download = `SafeYatra_DigitalID_${digitalId.digitalId?.id}.json`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -53,8 +51,11 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
     })
   }
 
-  const isExpired = digitalId.expiryDate < new Date()
-  const daysUntilExpiry = Math.ceil((digitalId.expiryDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+  const issueDate = new Date(digitalId.digitalId?.issueDate || new Date())
+  const expiryDate = new Date(digitalId.digitalId?.expiryDate || new Date())
+
+  const isExpired = expiryDate < new Date()
+  const daysUntilExpiry = Math.ceil((expiryDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
 
   return (
     <div className="max-w-md mx-auto">
@@ -70,8 +71,8 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
                 <p className="text-xs opacity-90">Digital Tourist ID</p>
               </div>
             </div>
-            <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
-              {digitalId.verified ? "Verified" : "Pending"}
+            <Badge variant="secondary" className="bg-emerald-500 text-white border-0 shadow-sm px-3 py-1 text-xs">
+              {digitalId.digitalId?.verified ? "✓ DATABASE SECURED" : "PENDING"}
             </Badge>
           </div>
         </div>
@@ -84,7 +85,7 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
               <AvatarFallback className="text-lg font-semibold">
                 {digitalId.touristName
                   .split(" ")
-                  .map((n) => n[0])
+                  .map((n: string) => n[0])
                   .join("")
                   .toUpperCase()}
               </AvatarFallback>
@@ -94,7 +95,7 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
               <p className="text-muted-foreground">{digitalId.nationality}</p>
               <div className="flex items-center gap-1 mt-1">
                 <CheckCircle className="h-4 w-4 text-green-500" />
-                <span className="text-xs text-green-600">Blockchain Verified</span>
+                <span className="text-xs text-green-600">Database Verified</span>
               </div>
             </div>
           </div>
@@ -104,7 +105,12 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">ID Number</p>
-                <p className="font-mono text-xs">{digitalId.id}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <p className="font-mono text-[10px] break-all max-w-[120px]">{digitalId.digitalId?.id}</p>
+                  <Button variant="ghost" size="icon" className="h-5 w-5 hover:bg-muted shrink-0" onClick={() => navigator.clipboard.writeText(digitalId.digitalId?.id || "")} title="Copy Full ID">
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
               <div>
                 <p className="text-muted-foreground">Passport</p>
@@ -125,14 +131,31 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <div>
                   <p className="text-muted-foreground">Issued</p>
-                  <p>{formatDate(digitalId.issueDate)}</p>
+                  <p>{formatDate(issueDate)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <div>
                   <p className="text-muted-foreground">Expires</p>
-                  <p className={isExpired ? "text-destructive" : ""}>{formatDate(digitalId.expiryDate)}</p>
+                  <p className={isExpired ? "text-destructive" : ""}>{formatDate(expiryDate)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-sm mt-3 pt-3 border-t">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-rose-500" />
+                <div>
+                  <p className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Tracking Bound</p>
+                  <p className="font-bold text-slate-800">{digitalId.targetRegion || "Global Sync"}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-rose-500" />
+                <div>
+                  <p className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Validity Period</p>
+                  <p className="font-bold text-slate-800">{digitalId.durationBounds ? `${digitalId.durationBounds} Days` : "7 Days"}</p>
                 </div>
               </div>
             </div>
@@ -151,32 +174,12 @@ export function DigitalIdCard({ digitalId }: DigitalIdCardProps) {
             )}
           </div>
 
-          {/* Blockchain Hash */}
-          <div className="pt-2 border-t">
-            <div className="flex items-center gap-2 mb-2">
-              <Hash className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Blockchain Hash</span>
-            </div>
-            <p className="font-mono text-xs bg-muted p-2 rounded break-all">{digitalId.blockchainHash}</p>
-          </div>
-
-          {/* QR Code Section */}
-          <div className="pt-2 border-t">
-            <Button variant="outline" size="sm" onClick={() => setShowQR(!showQR)} className="w-full mb-3">
-              <QrCode className="h-4 w-4 mr-2" />
-              {showQR ? "Hide QR Code" : "Show QR Code"}
-            </Button>
-
-            {showQR && (
-              <div className="text-center">
-                <div className="bg-white p-4 rounded-lg border-2 border-dashed border-muted-foreground/30 inline-block">
-                  <div className="w-32 h-32 bg-gradient-to-br from-primary/20 to-secondary/20 rounded flex items-center justify-center">
-                    <QrCode className="h-16 w-16 text-muted-foreground" />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2">Scan to verify ID</p>
-                </div>
-              </div>
-            )}
+          {/* QR Code Anchor (Focal Point) */}
+          <div className="pt-6 border-t mt-4 flex flex-col items-center">
+             <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 inline-block transform hover:scale-105 transition-transform cursor-pointer">
+                <QRCodeSVG value={digitalId.digitalId?.id || "N/A"} size={160} level="H" />
+             </div>
+             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-4">Security Access Token</p>
           </div>
         </CardContent>
 

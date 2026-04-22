@@ -1,0 +1,16 @@
+{
+  "name": "Safe Yatra Digital Shield",
+  "short_name": "Safe Yatra",
+  "description": "Your ultimate Digital Tourist ID and live safety monitoring portal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
